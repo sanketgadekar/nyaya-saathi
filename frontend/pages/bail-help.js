@@ -1,301 +1,210 @@
-import { useState, useRef } from "react";
-import Head from "next/head";
-import Link from "next/link";
-import axios from "axios";
+import { useEffect, useRef, useState } from "react";
+import Layout from "../components/Layout";
+import { ErrorBox, FilePick, LanguageSelect, Notice, PdfButton, copy } from "../components/ui";
+import { api, errorMessage, fileUrl } from "../lib/api";
 
-const API = process.env.NEXT_PUBLIC_API_URL;
+const BLANK = { fir_number: "", police_station: "", district: "", state: "", date_of_fir: "", date_of_offence: "", accused_name: "", sections: "", brief_facts: "" };
 
-const AGENTS = [
-  { id: 1, name: "OCR Agent",           desc: "Reading FIR image..."         },
-  { id: 2, name: "Law Router",          desc: "Detecting IPC or BNS..."      },
-  { id: 3, name: "RAG Retriever",       desc: "Fetching law sections..."     },
-  { id: 4, name: "Section 479 Calc",   desc: "Checking bail eligibility..." },
-  { id: 5, name: "Drafter Agent",       desc: "Writing bail application..."  },
-  { id: 6, name: "Translator",          desc: "Translating document..."      },
-  { id: 7, name: "PDF Generator",       desc: "Creating court PDF..."        },
-];
-
-const LANGUAGES = [
-  "English","Hindi","Marathi","Tamil","Telugu",
-  "Bengali","Gujarati","Kannada","Malayalam","Punjabi"
-];
-
-export default function BailHelp() {
-  const [file,       setFile]       = useState(null);
-  const [preview,    setPreview]    = useState(null);
-  const [months,     setMonths]     = useState("");
-  const [firstTimer, setFirstTimer] = useState(true);
-  const [language,   setLanguage]   = useState("English");
-  const [loading,    setLoading]    = useState(false);
-  const [activeAgent,setActiveAgent]= useState(0);
-  const [result,     setResult]     = useState(null);
-  const [error,      setError]      = useState(null);
-  const fileRef = useRef();
-
-  function handleFile(e) {
-    const f = e.target.files[0];
-    if (!f) return;
-    setFile(f);
-    setPreview(URL.createObjectURL(f));
-    setResult(null);
-    setError(null);
-  }
-
-  async function handleSubmit() {
-    if (!file)   { setError("Please upload a FIR photo first.");  return; }
-    if (!months) { setError("Please enter months in custody.");    return; }
-
-    setLoading(true);
-    setError(null);
-    setResult(null);
-
-    // Simulate agent progress — each agent takes ~2-3 seconds
-    for (let i = 1; i <= 7; i++) {
-      setActiveAgent(i);
-      await new Promise(r => setTimeout(r, i === 5 ? 3000 : 1500));
-    }
-
-    try {
-      const form = new FormData();
-      form.append("file",              file);
-      form.append("months_in_custody", months);
-      form.append("is_first_offender", firstTimer);
-      form.append("language",          language);
-
-      const res = await axios.post(`${API}/api/bail-application`, form, {
-        headers: { "Content-Type": "multipart/form-data" },
-        timeout: 120000,
-      });
-
-      setResult(res.data);
-    } catch (err) {
-      setError(
-        err.response?.data?.detail ||
-        err.message ||
-        "Something went wrong. Make sure the backend is running."
-      );
-    } finally {
-      setLoading(false);
-      setActiveAgent(0);
-    }
-  }
-
+function Eligibility({ el, law }) {
+  const tone = el.eligible === true ? "teal" : el.eligible === false ? "ink" : "amber";
   return (
-    <>
-      <Head><title>Bail Assistant — Nyaya Saathi</title></Head>
-      <div className="min-h-screen bg-gray-50">
-
-        {/* Header */}
-        <header className="bg-white border-b border-gray-200 px-4 py-3">
-          <div className="max-w-2xl mx-auto flex items-center gap-3">
-            <Link href="/" className="text-gray-400 hover:text-gray-600 text-xl">←</Link>
-            <span className="text-xl">⚖️</span>
-            <div>
-              <h1 className="text-base font-semibold text-gray-900">Bail Assistant</h1>
-              <p className="text-xs text-gray-500">FIR photo → bail application in 90 seconds</p>
-            </div>
+    <div className="space-y-3">
+      <Notice tone={tone}>
+        <p className="font-head text-lg font-bold">
+          {el.eligible === true ? "Bail looks available" : el.eligible === false ? "Not eligible under this rule yet" : "Cannot be calculated safely"}
+          {" "}({el.section})
+        </p>
+        <p className="mt-1">{el.reason}</p>
+      </Notice>
+      {el.served_pct != null && (
+        <div>
+          <div className="relative h-3 rounded bg-slate-200" role="img" aria-label={`${el.served_pct}% of the maximum sentence served; ${el.threshold_pct}% needed`}>
+            <div className="h-3 rounded bg-ink" style={{ width: `${Math.min(100, el.served_pct)}%` }} />
+            <div className="absolute top-[-4px] h-5 w-0.5 bg-marigold" style={{ left: `${el.threshold_pct}%` }} />
           </div>
-        </header>
+          <p className="mt-1 text-sm text-muted">{el.served_pct}% served. Yellow mark: {el.threshold_pct}% needed. Law used: {law.law}{law.assumed ? " (assumed)" : ""}.</p>
+        </div>
+      )}
+      {el.resolved?.length > 0 && <p className="text-sm text-muted">Sections checked: {el.resolved.join("; ")}</p>}
+      <ul className="list-disc space-y-1 pl-6 text-[15px] text-muted">{el.caveats.map((c, i) => <li key={i}>{c}</li>)}</ul>
+    </div>
+  );
+}
 
-        <main className="max-w-2xl mx-auto px-4 py-6 space-y-5">
+function Quick() {
+  const [f, setF] = useState({ sections: "", months: "", offence: "", first: true, pending: false });
+  const [res, setRes] = useState(null); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
+  async function go(e) {
+    e.preventDefault(); setBusy(true); setErr(""); setRes(null);
+    try {
+      setRes((await api.post("/bail/eligibility", { sections: f.sections.split(/[,;\n]/).map((s) => s.trim()).filter(Boolean), months_in_custody: Number(f.months), is_first_offender: f.first, other_pending_cases: f.pending, date_of_offence: f.offence || null })).data);
+    } catch (x) { setErr(errorMessage(x)); }
+    setBusy(false);
+  }
+  return (
+    <form onSubmit={go} className="space-y-4">
+      <div><label className="label" htmlFor="qs">Sections in the FIR</label>
+        <input id="qs" required className="field" value={f.sections} onChange={(e) => setF({ ...f, sections: e.target.value })} placeholder="BNS 303(2), IPC 420" /></div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div><label className="label" htmlFor="qm">Months in custody so far</label>
+          <input id="qm" required type="number" min="0" step="0.5" className="field" value={f.months} onChange={(e) => setF({ ...f, months: e.target.value })} /></div>
+        <div><label className="label" htmlFor="qo">Date of offence (optional)</label>
+          <input id="qo" type="date" className="field" value={f.offence} onChange={(e) => setF({ ...f, offence: e.target.value })} /></div>
+      </div>
+      <label className="flex items-center gap-2"><input type="checkbox" checked={f.first} onChange={(e) => setF({ ...f, first: e.target.checked })} /> Never convicted before (first-time offender)</label>
+      <label className="flex items-center gap-2"><input type="checkbox" checked={f.pending} onChange={(e) => setF({ ...f, pending: e.target.checked })} /> Other cases are also pending against the accused</label>
+      <button className="btn" disabled={busy}>Check eligibility</button>
+      <ErrorBox message={err} />
+      {res && <div className="pt-4"><Eligibility el={res.eligibility} law={res.law} /></div>}
+    </form>
+  );
+}
 
-          {/* Upload box */}
-          <div className="bg-white rounded-xl border border-gray-200 p-5">
-            <h2 className="font-semibold text-gray-900 mb-3">Step 1 — Upload FIR photo</h2>
-            <div
-              onClick={() => fileRef.current.click()}
-              className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center
-                         cursor-pointer hover:border-blue-400 transition-colors"
-            >
-              {preview ? (
-                <img src={preview} alt="FIR preview"
-                     className="max-h-48 mx-auto rounded object-contain" />
-              ) : (
-                <>
-                  <div className="text-4xl mb-2">📷</div>
-                  <p className="text-sm text-gray-600">Click to upload FIR photo</p>
-                  <p className="text-xs text-gray-400 mt-1">JPG, PNG supported</p>
-                </>
-              )}
-            </div>
-            <input ref={fileRef} type="file" accept="image/*"
-                   className="hidden" onChange={handleFile} />
-            {file && (
-              <p className="text-xs text-green-600 mt-2">✓ {file.name} selected</p>
+function Full() {
+  const [file, setFile] = useState(null);
+  const [fir, setFir] = useState(null);
+  const [conf, setConf] = useState(null);
+  const [preview, setPreview] = useState(null);
+  const [opts, setOpts] = useState({ months: "", first: true, pending: false, language: "English", law: "" });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [job, setJob] = useState(null);
+  const timer = useRef(null);
+  useEffect(() => () => clearInterval(timer.current), []);
+  const sf = (k) => (e) => setFir({ ...fir, [k]: e.target.value });
+
+  async function read(e) {
+    e.preventDefault();
+    if (!file) return setErr("Choose a photo or PDF of the FIR first.");
+    setBusy(true); setErr("");
+    const fd = new FormData(); fd.append("file", file);
+    try {
+      const { data } = await api.post("/bail/extract", fd);
+      const x = data.fir_data;
+      setFir({ ...BLANK, ...x, sections: (x.sections_charged || []).join(", ") }); setConf(data.confidence); setPreview(data);
+    } catch (x) { setErr(errorMessage(x)); }
+    setBusy(false);
+  }
+  const payload = () => ({ ...fir, sections_charged: fir.sections.split(/[,;\n]/).map((s) => s.trim()).filter(Boolean) });
+  async function recheck() {
+    try { setPreview((await api.post("/bail/preview", payload())).data); } catch { /* ignore */ }
+  }
+  async function generate(e) {
+    e.preventDefault(); setErr(""); setBusy(true); setJob(null);
+    const fd = new FormData();
+    fd.append("fir_data", JSON.stringify(payload()));
+    fd.append("months_in_custody", opts.months); fd.append("is_first_offender", opts.first);
+    fd.append("other_pending_cases", opts.pending); fd.append("language", opts.language);
+    if (opts.law) fd.append("law_override", opts.law);
+    try {
+      const { data } = await api.post("/bail/jobs", fd);
+      timer.current = setInterval(async () => {
+        try {
+          const j = (await api.get(`/bail/jobs/${data.job_id}`)).data;
+          setJob(j);
+          if (j.status === "done" || j.status === "error") { clearInterval(timer.current); setBusy(false); if (j.error) setErr(j.error); }
+        } catch (x) { clearInterval(timer.current); setBusy(false); setErr(errorMessage(x)); }
+      }, 1500);
+    } catch (x) { setErr(errorMessage(x)); setBusy(false); }
+  }
+
+  if (!fir) {
+    return (
+      <form onSubmit={read} className="space-y-4">
+        <FilePick file={file} onFile={setFile} label="Step 1. Upload the FIR (photo or PDF)" hint="You will be able to check and correct what we read before anything is drafted." />
+        <div className="flex flex-wrap gap-3">
+          <button className="btn" disabled={busy}>{busy ? "Reading the FIR..." : "Read the FIR"}</button>
+          <button type="button" className="btn-alt" onClick={() => { setFir({ ...BLANK }); setConf(null); }}>I will type the details</button>
+        </div>
+        <ErrorBox message={err} />
+      </form>
+    );
+  }
+  const result = job?.result;
+  return (
+    <div className="space-y-8">
+      <form onSubmit={generate} className="space-y-6">
+        <section className="space-y-3">
+          <h2 className="text-xl font-semibold">Step 2. Check the details</h2>
+          {conf !== null && conf < 0.8 && <Notice>We could only read {Math.round(conf * 100)}% of the key fields. Please fill in or correct anything missing.</Notice>}
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[["fir_number", "FIR number"], ["police_station", "Police station"], ["district", "District"], ["state", "State"], ["date_of_fir", "Date of FIR (DD/MM/YYYY)"], ["date_of_offence", "Date of offence (DD/MM/YYYY)"], ["accused_name", "Accused name"]].map(([k, l]) => (
+              <div key={k}><label className="label" htmlFor={k}>{l}</label><input id={k} className="field" value={fir[k] || ""} onChange={sf(k)} onBlur={k.startsWith("date") ? recheck : undefined} /></div>
+            ))}
+          </div>
+          <div><label className="label" htmlFor="secs">Sections charged (comma separated)</label>
+            <input id="secs" required className="field" value={fir.sections} onChange={sf("sections")} onBlur={recheck} placeholder="BNS 303(2), IPC 420" />
+            {preview && (
+              <ul className="mt-2 text-sm">
+                {preview.sections.map((s) => <li key={s.label} className={s.found ? "text-teal" : "text-brick"}>{s.label}: {s.found ? s.title : "not in our data. Eligibility cannot be calculated for it"}</li>)}
+                <li className="text-muted">Law: {preview.law.law}{preview.law.assumed ? " (assumed because no date was given)" : ""}</li>
+              </ul>
             )}
           </div>
+          <div><label className="label" htmlFor="facts">Brief facts (optional)</label><textarea id="facts" rows={3} className="field" value={fir.brief_facts || ""} onChange={sf("brief_facts")} /></div>
+        </section>
 
-          {/* Details */}
-          <div className="bg-white rounded-xl border border-gray-200 p-5 space-y-4">
-            <h2 className="font-semibold text-gray-900">Step 2 — Enter details</h2>
-
-            <div>
-              <label className="text-sm text-gray-700 font-medium">
-                Months in custody
-              </label>
-              <input
-                type="number" min="0" max="300"
-                value={months}
-                onChange={e => setMonths(e.target.value)}
-                placeholder="e.g. 14"
-                className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2
-                           text-sm focus:outline-none focus:border-blue-500"
-              />
-            </div>
-
-            <div className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                id="firstTimer"
-                checked={firstTimer}
-                onChange={e => setFirstTimer(e.target.checked)}
-                className="w-4 h-4 accent-blue-600"
-              />
-              <label htmlFor="firstTimer" className="text-sm text-gray-700">
-                First-time offender (no prior convictions)
-              </label>
-            </div>
-
-            <div>
-              <label className="text-sm text-gray-700 font-medium">
-                Document language
-              </label>
-              <select
-                value={language}
-                onChange={e => setLanguage(e.target.value)}
-                className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2
-                           text-sm focus:outline-none focus:border-blue-500"
-              >
-                {LANGUAGES.map(l => (
-                  <option key={l} value={l}>{l}</option>
-                ))}
-              </select>
-            </div>
+        <section className="space-y-3">
+          <h2 className="text-xl font-semibold">Step 3. About the accused</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div><label className="label" htmlFor="m">Months in custody</label><input id="m" required type="number" min="0" step="0.5" className="field" value={opts.months} onChange={(e) => setOpts({ ...opts, months: e.target.value })} /></div>
+            <LanguageSelect value={opts.language} onChange={(v) => setOpts({ ...opts, language: v })} label="Application language" />
           </div>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={opts.first} onChange={(e) => setOpts({ ...opts, first: e.target.checked })} /> Never convicted before (first-time offender)</label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={opts.pending} onChange={(e) => setOpts({ ...opts, pending: e.target.checked })} /> Other cases are also pending</label>
+          <div><label className="label" htmlFor="law">Law (leave on automatic unless you are sure)</label>
+            <select id="law" className="field" value={opts.law} onChange={(e) => setOpts({ ...opts, law: e.target.value })}>
+              <option value="">Automatic from the dates</option><option value="IPC">Old law: IPC / CrPC (offence before 1 July 2024)</option><option value="BNS">New law: BNS / BNSS</option>
+            </select></div>
+        </section>
+        <div className="flex gap-3">
+          <button className="btn" disabled={busy}>{busy ? "Working..." : "Create bail application"}</button>
+          <button type="button" className="btn-alt" disabled={busy} onClick={() => { setFir(null); setJob(null); setErr(""); }}>Start over</button>
+        </div>
+      </form>
+      <ErrorBox message={err} />
 
-          {/* Agent pipeline */}
-          {loading && (
-            <div className="bg-white rounded-xl border border-gray-200 p-5">
-              <h2 className="font-semibold text-gray-900 mb-4">
-                Agent pipeline running...
-              </h2>
-              <div className="space-y-2">
-                {AGENTS.map(agent => {
-                  const done    = agent.id < activeAgent;
-                  const running = agent.id === activeAgent;
-                  return (
-                    <div key={agent.id}
-                         className={`flex items-center gap-3 p-2 rounded-lg transition-all
-                           ${running ? "bg-blue-50 border border-blue-200" :
-                             done    ? "opacity-60" : "opacity-30"}`}>
-                      <div className={`w-6 h-6 rounded-full flex items-center justify-center
-                                      text-xs font-bold flex-shrink-0
-                                      ${done    ? "bg-green-500 text-white" :
-                                        running ? "bg-blue-500 text-white animate-pulse" :
-                                                  "bg-gray-200 text-gray-500"}`}>
-                        {done ? "✓" : agent.id}
-                      </div>
-                      <div className="flex-1">
-                        <div className="text-sm font-medium text-gray-800">
-                          {agent.name}
-                        </div>
-                        {running && (
-                          <div className="text-xs text-blue-600">{agent.desc}</div>
-                        )}
-                      </div>
-                      {running && (
-                        <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent
-                                        rounded-full animate-spin" />
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+      {job && (
+        <section aria-live="polite">
+          <ol className="space-y-1">
+            {job.steps.map((s) => (
+              <li key={s.id} className={s.state === "done" ? "text-teal" : s.state === "running" ? "font-semibold text-ink" : "text-slate-400"}>
+                {s.state === "done" ? "Done: " : s.state === "running" ? "Now: " : s.state === "skipped" ? "Skipped: " : ""}{s.label}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {result?.status === "success" && (
+        <section className="space-y-4">
+          <Eligibility el={result.bail_eligibility} law={result.applicable_law} />
+          {result.warnings.map((w, i) => <Notice key={i}>{w}</Notice>)}
+          {result.flagged_sections.length > 0 && <Notice tone="red"><strong>A lawyer must check:</strong><ul className="list-disc pl-5">{result.flagged_sections.map((f, i) => <li key={i}>{f}</li>)}</ul></Notice>}
+          <p>To be filed in the <strong>{result.court_name}</strong>. Drafting confidence: {Math.round(result.confidence_score * 100)}%.</p>
+          <div className="flex flex-wrap gap-3">
+            <PdfButton url={fileUrl(result.pdf_url)}>Download application (PDF)</PdfButton>
+            <button className="btn-alt" onClick={() => copy(result.draft_text)}>Copy text</button>
+          </div>
+          <details><summary className="cursor-pointer font-semibold text-ink">Read the draft</summary>
+            <pre className="mt-2 whitespace-pre-wrap rounded-md border border-slate-300 bg-white p-4 font-body text-[16px]">{result.draft_text}</pre></details>
+          <p className="text-sm text-muted">The PDF link works for 30 minutes. Take it to a legal aid lawyer (call 15100) before filing.</p>
+        </section>
+      )}
+    </div>
+  );
+}
 
-          {/* Error */}
-          {error && (
-            <div className="bg-red-50 border border-red-200 rounded-xl p-4">
-              <p className="text-sm text-red-700">⚠ {error}</p>
-            </div>
-          )}
-
-          {/* Result */}
-          {result?.status === "success" && (
-            <div className="bg-green-50 border border-green-300 rounded-xl p-5 space-y-4">
-              <div className="flex items-center gap-2">
-                <span className="text-2xl">✅</span>
-                <div>
-                  <p className="font-semibold text-green-800">Bail application generated!</p>
-                  <p className="text-xs text-green-600">
-                    Confidence: {Math.round(result.confidence_score * 100)}% •
-                    Bail type: {result.bail_type} •
-                    Law: {result.applicable_law}
-                  </p>
-                </div>
-              </div>
-
-              {/* Eligibility card */}
-              <div className={`rounded-lg p-3 text-sm
-                ${result.bail_eligibility?.eligible
-                  ? "bg-green-100 text-green-800"
-                  : "bg-blue-100 text-blue-800"}`}>
-                <strong>
-                  {result.bail_eligibility?.eligible
-                    ? "⚖ Bail is a RIGHT under " + result.bail_eligibility?.section
-                    : "⚖ Standard bail application — " + result.bail_eligibility?.section}
-                </strong>
-                <p className="text-xs mt-1">{result.bail_eligibility?.reason}</p>
-              </div>
-
-              {/* FIR summary */}
-              <div className="bg-white rounded-lg p-3 text-xs text-gray-600 space-y-1">
-                <p><strong>FIR:</strong> {result.fir_data?.fir_number} — {result.fir_data?.police_station}</p>
-                <p><strong>Accused:</strong> {result.fir_data?.accused_name}</p>
-                <p><strong>Sections:</strong> {result.fir_data?.sections_charged?.join(", ")}</p>
-              </div>
-
-              {/* Download button */}
-              <a
-                href={`${API}${result.pdf_url}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block w-full text-center bg-blue-700 text-white py-3
-                           rounded-lg font-semibold text-sm hover:bg-blue-800 transition-colors"
-              >
-                📥 Download Bail Application PDF
-              </a>
-
-              <p className="text-xs text-yellow-700 bg-yellow-50 p-2 rounded">
-                ⚠ Review with a lawyer before filing. Free lawyers: NALSA 15100
-              </p>
-            </div>
-          )}
-
-          {/* Submit button */}
-          {!loading && !result && (
-            <button
-              onClick={handleSubmit}
-              disabled={!file || !months}
-              className="w-full bg-blue-700 text-white py-4 rounded-xl font-semibold
-                         text-base disabled:opacity-40 disabled:cursor-not-allowed
-                         hover:bg-blue-800 transition-colors"
-            >
-              Generate Bail Application ⚖️
-            </button>
-          )}
-
-          {loading && (
-            <button disabled
-              className="w-full bg-gray-300 text-gray-500 py-4 rounded-xl
-                         font-semibold text-base cursor-not-allowed">
-              Processing... please wait
-            </button>
-          )}
-
-        </main>
+export default function BailHelp() {
+  const [tab, setTab] = useState("quick");
+  return (
+    <Layout title="Bail help" intro="Find out if an undertrial prisoner can get bail under the new law, and get a ready application.">
+      <div role="tablist" className="mb-6 flex gap-2 border-b border-slate-300">
+        {[["quick", "Quick eligibility check"], ["full", "Bail application (PDF)"]].map(([k, l]) => (
+          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+            className={`-mb-px border-b-4 px-3 py-2 font-semibold ${tab === k ? "border-marigold text-ink" : "border-transparent text-muted"}`}>{l}</button>
+        ))}
       </div>
-    </>
+      {tab === "quick" ? <Quick /> : <Full />}
+    </Layout>
   );
 }

@@ -1,0 +1,119 @@
+[
+ {
+  "id": "p478",
+  "law": "BNSS",
+  "section": "478",
+  "formerly": "CrPC 436",
+  "title": "Bail in bailable offences",
+  "text": "When a person is arrested for a bailable offence, they are entitled to be released on bail; the police or court must grant it.",
+  "core": true,
+  "ref": "BNSS 478 (formerly CrPC 436)",
+  "cites": [
+   "BNSS 478"
+  ]
+ },
+ {
+  "id": "p479",
+  "law": "BNSS",
+  "section": "479",
+  "formerly": "CrPC 436A",
+  "title": "Maximum period for which an undertrial can be detained",
+  "text": "A person who has undergone detention up to one-half of the maximum imprisonment for the offence must be released on bail by the court; first-time offenders (never convicted) after one-third. Does not apply to offences punishable with death or life imprisonment. Not available where investigation or trial in more than one case is pending. The court may order continued detention for reasons recorded in writing. Detention periods caused by the accused's delay are excluded. The Supreme Court (August 2024) held that the section applies to pending cases irrespective of the date of the offence.",
+  "core": true,
+  "ref": "BNSS 479 (formerly CrPC 436A)",
+  "cites": [
+   "BNSS 479"
+  ]
+ },
+ {
+  "id": "p480",
+  "law": "BNSS",
+  "section": "480",
+  "formerly": "CrPC 437",
+  "title": "Bail in non-bailable offences",
+  "text": "The court may grant bail in non-bailable offences unless there are reasonable grounds to believe the accused is guilty of an offence punishable with death or life; women, children under 16 and the sick or infirm may be treated more leniently.",
+  "core": true,
+  "ref": "BNSS 480 (formerly CrPC 437)",
+  "cites": [
+   "BNSS 480"
+  ]
+ },
+ {
+  "id": "p482",
+  "law": "BNSS",
+  "section": "482",
+  "formerly": "CrPC 438",
+  "title": "Anticipatory bail",
+  "text": "A person apprehending arrest for a non-bailable offence may apply to the High Court or Court of Session for a direction that they be released on bail if arrested.",
+  "core": true,
+  "ref": "BNSS 482 (formerly CrPC 438)",
+  "cites": [
+   "BNSS 482"
+  ]
+ },
+ {
+  "id": "p483",
+  "law": "BNSS",
+  "section": "483",
+  "formerly": "CrPC 439",
+  "title": "Special powers of the High Court and Court of Session regarding bail",
+  "text": "The High Court and Sessions Court may grant bail to any accused in custody and can modify bail conditions set by a Magistrate.",
+  "core": true,
+  "ref": "BNSS 483 (formerly CrPC 439)",
+  "cites": [
+   "BNSS 483"
+  ]
+ },
+ {
+  "id": "p187",
+  "law": "BNSS",
+  "section": "187",
+  "formerly": "CrPC 167",
+  "title": "Remand and default bail",
+  "text": "Police custody remand is limited. If investigation is not finished within 60 days (90 days for offences punishable with death, life or 10 years or more) the accused is entitled to default bail under sub-section (3).",
+  "core": true,
+  "ref": "BNSS 187 (formerly CrPC 167)",
+  "cites": [
+   "BNSS 187"
+  ]
+ },
+ {
+  "id": "p35",
+  "law": "BNSS",
+  "section": "35",
+  "formerly": "CrPC 41 and 41A",
+  "title": "Arrest without warrant and notice of appearance",
+  "text": "Police may arrest without a warrant only in specified cases; for offences punishable up to 7 years they should issue a notice of appearance in sub-section (3) and arrest only after recording reasons.",
+  "core": false,
+  "ref": "BNSS 35 (formerly CrPC 41 and 41A)",
+  "cites": [
+   "BNSS 35"
+  ]
+ },
+ {
+  "id": "p173",
+  "law": "BNSS",
+  "section": "173",
+  "formerly": "CrPC 154",
+  "title": "Information in cognizable cases (FIR)",
+  "text": "Police must register an FIR for a cognizable offence; the informant gets a free copy; electronic information must be signed within three days; if the officer refuses, the information can be sent to the Superintendent of Police.",
+  "core": false,
+  "ref": "BNSS 173 (formerly CrPC 154)",
+  "cites": [
+   "BNSS 173"
+  ]
+ },
+ {
+  "id": "p144",
+  "law": "BNSS",
+  "section": "144",
+  "formerly": "CrPC 125",
+  "title": "Maintenance of wives, children and parents",
+  "text": "A Magistrate may order monthly maintenance for a wife, child or parent who cannot maintain themselves.",
+  "core": false,
+  "ref": "BNSS 144 (formerly CrPC 125)",
+  "cites": [
+   "BNSS 144"
+  ]
+ }
+]

@@ -1,0 +1,4 @@
+# Optional features. Install with:  pip install -r requirements.txt -r requirements-extras.txt
+chromadb>=0.5        # semantic (vector) search. Without it the keyword search is used.
+supabase>=2.4        # cloud database for reminders. Without it a local SQLite file is used.
+twilio>=9.0          # WhatsApp reminders. Without it messages are only logged (dry-run).

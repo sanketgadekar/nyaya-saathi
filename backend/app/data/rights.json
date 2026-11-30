@@ -1,0 +1,245 @@
+[
+ {
+  "id": "r001",
+  "category": "arrest",
+  "title": "Right to know why you are arrested",
+  "ref": "BNSS 47 / Art. 22(1)",
+  "text": "Every arrested person must be told the grounds of arrest immediately, and if the offence is bailable, told of the right to bail.",
+  "action": "Ask the officer to state the grounds and write them down.",
+  "core": true,
+  "cites": [
+   "BNSS 47",
+   "ARTICLE 22"
+  ]
+ },
+ {
+  "id": "r002",
+  "category": "arrest",
+  "title": "Right to inform a relative or friend",
+  "ref": "BNSS 48",
+  "text": "The police must immediately inform a relative, friend or nominated person about the arrest and where you are held.",
+  "action": "Give the name and phone number of someone you trust.",
+  "core": true,
+  "cites": [
+   "BNSS 48"
+  ]
+ },
+ {
+  "id": "r003",
+  "category": "arrest",
+  "title": "Right to meet a lawyer",
+  "ref": "BNSS 38 / Art. 22(1)",
+  "text": "An arrested person may meet an advocate of their choice during interrogation, though not throughout it.",
+  "action": "Say clearly: 'I want to speak to my lawyer.' Do not sign anything before that.",
+  "core": true,
+  "cites": [
+   "BNSS 38",
+   "ARTICLE 22"
+  ]
+ },
+ {
+  "id": "r004",
+  "category": "detention",
+  "title": "Right to be produced before a magistrate in 24 hours",
+  "ref": "BNSS 58 / Art. 22(2)",
+  "text": "No one can be kept in police custody for more than 24 hours (excluding travel time) without a magistrate's order.",
+  "action": "Note the time of arrest. If 24 hours pass, tell a lawyer or relative at once.",
+  "core": true,
+  "cites": [
+   "BNSS 58",
+   "ARTICLE 22"
+  ]
+ },
+ {
+  "id": "r005",
+  "category": "bail",
+  "title": "Right to bail in bailable offences",
+  "ref": "BNSS 478",
+  "text": "If the offence is bailable, the accused must be released on bail as a matter of right.",
+  "action": "Ask for bail immediately and offer to sign a bond.",
+  "core": false,
+  "cites": [
+   "BNSS 478"
+  ]
+ },
+ {
+  "id": "r006",
+  "category": "bail",
+  "title": "Bail after serving part of the maximum sentence",
+  "ref": "BNSS 479",
+  "text": "An undertrial who has served one-half (one-third if a first-time offender) of the maximum sentence for the offence is entitled to release on bail. Not for offences punishable with death or life, and not where other cases are pending. Applied to pending cases by the Supreme Court in August 2024.",
+  "action": "Ask the jail superintendent or legal aid lawyer to calculate eligibility and file an application.",
+  "core": false,
+  "cites": [
+   "BNSS 479"
+  ]
+ },
+ {
+  "id": "r007",
+  "category": "bail",
+  "title": "Default bail if the chargesheet is late",
+  "ref": "BNSS 187(3)",
+  "text": "If the police do not file the chargesheet within 60 days (90 days for offences punishable with death, life or 10 years or more), the accused has a right to default bail.",
+  "action": "Count the days since remand and tell your lawyer.",
+  "core": false,
+  "cites": [
+   "BNSS 187"
+  ]
+ },
+ {
+  "id": "r008",
+  "category": "legal_aid",
+  "title": "Right to free legal aid",
+  "ref": "Art. 39A / Legal Services Authorities Act 1987",
+  "text": "If you cannot afford a lawyer, the State must provide one free of cost, including at the police station and in court.",
+  "action": "Call NALSA on 15100 or ask the magistrate for a legal aid lawyer.",
+  "core": true,
+  "cites": [
+   "ARTICLE 39A"
+  ]
+ },
+ {
+  "id": "r009",
+  "category": "women",
+  "title": "Special protection for women at arrest",
+  "ref": "BNSS 43(5)",
+  "text": "A woman should not be arrested after sunset and before sunrise except in exceptional cases with prior written permission of a Judicial Magistrate; a woman officer must be involved.",
+  "action": "Ask for the magistrate's written permission and a woman officer.",
+  "core": false,
+  "cites": [
+   "BNSS 43"
+  ]
+ },
+ {
+  "id": "r010",
+  "category": "interrogation",
+  "title": "Right against self-incrimination",
+  "ref": "Art. 20(3)",
+  "text": "No accused person can be forced to be a witness against themselves.",
+  "action": "You may stay silent about the allegations; do not sign blank or unread papers.",
+  "core": false,
+  "cites": [
+   "ARTICLE 20"
+  ]
+ },
+ {
+  "id": "r011",
+  "category": "juvenile",
+  "title": "Children in conflict with law",
+  "ref": "Juvenile Justice Act 2015",
+  "text": "A child under 18 cannot be held in a regular jail or police lockup and must be brought before the Juvenile Justice Board.",
+  "action": "Tell the police the child's age and ask for the Juvenile Justice Board; call Childline 1098.",
+  "core": false,
+  "cites": [
+   "JJ ACT"
+  ]
+ },
+ {
+  "id": "r012",
+  "category": "fir",
+  "title": "Right to a free copy of the FIR",
+  "ref": "BNSS 173(2)",
+  "text": "The informant must be given a copy of the FIR free of cost, and an arrested person can obtain one too. If police refuse to register, you can write to the Superintendent of Police.",
+  "action": "Ask for the FIR copy in writing; look on your state police portal.",
+  "core": false,
+  "cites": [
+   "BNSS 173"
+  ]
+ },
+ {
+  "id": "r013",
+  "category": "arrest",
+  "title": "Notice of appearance instead of arrest",
+  "ref": "BNSS 35(3) / Arnesh Kumar",
+  "text": "For offences punishable up to 7 years, police should ordinarily issue a notice to appear and not arrest without recording reasons.",
+  "action": "If you get a notice, attend with a lawyer; if arrested, ask for the reasons in writing.",
+  "core": false,
+  "cites": [
+   "BNSS 35"
+  ]
+ },
+ {
+  "id": "r014",
+  "category": "arrest",
+  "title": "Medical examination",
+  "ref": "BNSS 53",
+  "text": "An arrested person can ask to be examined by a medical practitioner, which helps record any injuries.",
+  "action": "Ask for a medical exam and tell the doctor about any injury.",
+  "core": false,
+  "cites": [
+   "BNSS 53"
+  ]
+ },
+ {
+  "id": "r015",
+  "category": "bail",
+  "title": "Anticipatory bail",
+  "ref": "BNSS 482",
+  "text": "If you fear arrest for a non-bailable offence, you may apply to the Sessions Court or High Court for bail in advance.",
+  "action": "Speak to a lawyer immediately.",
+  "core": false,
+  "cites": [
+   "BNSS 482"
+  ]
+ },
+ {
+  "id": "r016",
+  "category": "arrest",
+  "title": "Arrest guidelines (D.K. Basu)",
+  "ref": "D.K. Basu v. State of W.B.",
+  "text": "The police must prepare an arrest memo signed by a witness, wear visible name tags, and allow a medical check; custodial torture is illegal.",
+  "action": "Ask for the arrest memo and check the officers' name tags.",
+  "core": false,
+  "cites": [
+   "D.K. BASU"
+  ]
+ },
+ {
+  "id": "r017",
+  "category": "trial",
+  "title": "Right to speedy trial",
+  "ref": "Art. 21",
+  "text": "A speedy trial is part of the right to life and liberty; long detention without trial can be challenged.",
+  "action": "Ask your lawyer to apply for bail on grounds of delay.",
+  "core": false,
+  "cites": [
+   "ARTICLE 21"
+  ]
+ },
+ {
+  "id": "r018",
+  "category": "women",
+  "title": "Protection from domestic violence",
+  "ref": "PWDVA 2005, Sec. 12",
+  "text": "A woman facing domestic violence can apply to a Magistrate for protection, residence and monetary relief, and legal aid is free.",
+  "action": "Contact a Protection Officer or call the women helpline 181.",
+  "core": false,
+  "cites": [
+   "PWDVA"
+  ]
+ },
+ {
+  "id": "r019",
+  "category": "rti",
+  "title": "Right to information",
+  "ref": "RTI Act 2005, Sec. 6(1)",
+  "text": "Any citizen can ask a public authority for information; a reply is due within 30 days. People below the poverty line pay no fee.",
+  "action": "Write an application to the Public Information Officer with the fee (usually Rs 10).",
+  "core": false,
+  "cites": [
+   "RTI ACT"
+  ]
+ },
+ {
+  "id": "r020",
+  "category": "consumer",
+  "title": "Consumer complaint",
+  "ref": "Consumer Protection Act 2019, Sec. 35",
+  "text": "A consumer can file a complaint for defective goods or deficient services, including online via e-Daakhil; the limit is two years from the cause of action.",
+  "action": "Keep bills and messages and send a written notice first.",
+  "core": false,
+  "cites": [
+   "CONSUMER PROTECTION ACT"
+  ]
+ }
+]

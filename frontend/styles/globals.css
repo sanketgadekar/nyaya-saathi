@@ -1,26 +1,19 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@layer base {
+  html { font-family: Mukta, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-chalk text-slate-900 text-[17px] leading-relaxed pb-24; }
+  h1, h2, h3 { @apply font-head text-ink; }
+  :focus-visible { outline: 3px solid #E8A200; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 }
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .label { @apply block text-sm font-semibold text-ink mb-1; }
+  .field { @apply w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-base focus:border-ink; }
+  .btn { @apply inline-flex items-center justify-center rounded-md bg-ink px-5 py-3 font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-alt { @apply inline-flex items-center justify-center rounded-md border-2 border-ink px-4 py-2.5 font-semibold text-ink bg-white; }
+  .note { @apply rounded-md border-l-4 px-4 py-3 text-[15px]; }
+  .rule { @apply border-t border-slate-300; }
 }

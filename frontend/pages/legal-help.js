@@ -1,126 +1,83 @@
-import { useState, useRef, useEffect } from "react";
-import Head from "next/head";
-import Link from "next/link";
-import axios from "axios";
-
-const API = process.env.NEXT_PUBLIC_API_URL;
+import { useEffect, useRef, useState } from "react";
+import Layout from "../components/Layout";
+import { ErrorBox, Notice } from "../components/ui";
+import { api, errorMessage } from "../lib/api";
+import { LANGUAGES, SPEECH_CODES } from "../lib/constants";
 
 export default function LegalHelp() {
-  const [messages, setMessages] = useState([
-    {
-      role: "assistant",
-      text: "Namaste! I am Nyaya Saathi. Ask me any legal question in Hindi, English, Marathi or any Indian language. I will answer based on Indian law.",
-    },
-  ]);
-  const [input,   setInput]   = useState("");
-  const [loading, setLoading] = useState(false);
-  const bottomRef = useRef();
+  const [msgs, setMsgs] = useState([]);
+  const [text, setText] = useState("");
+  const [language, setLanguage] = useState("auto");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [listening, setListening] = useState(false);
+  const end = useRef(null);
+  useEffect(() => end.current?.scrollIntoView({ behavior: "smooth" }), [msgs, busy]);
 
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
-
-  async function handleSend() {
-    if (!input.trim() || loading) return;
-    const userMsg = input.trim();
-    setInput("");
-
-    const history = messages
-      .filter(m => m.role !== "assistant" || messages.indexOf(m) > 0)
-      .map(m => ({
-        [m.role === "user" ? "user" : "assistant"]: m.text
-      }));
-
-    setMessages(prev => [...prev, { role: "user", text: userMsg }]);
-    setLoading(true);
-
+  async function send(e) {
+    e?.preventDefault();
+    const q = text.trim();
+    if (!q || busy) return;
+    const history = msgs.map((m) => ({ role: m.role, content: m.content }));
+    setMsgs((m) => [...m, { role: "user", content: q }]); setText(""); setBusy(true); setErr("");
     try {
-      const res = await axios.post(`${API}/api/legal-chat`, {
-        message:  userMsg,
-        history:  history,
-        language: "auto",
-      });
-
-      setMessages(prev => [
-        ...prev,
-        { role: "assistant", text: res.data.answer },
-      ]);
-    } catch (err) {
-      setMessages(prev => [
-        ...prev,
-        { role: "assistant", text: "Sorry, something went wrong. Please try again." },
-      ]);
-    } finally {
-      setLoading(false);
-    }
+      const { data } = await api.post("/chat", { message: q, history, language });
+      setMsgs((m) => [...m, { role: "assistant", content: data.answer, sources: data.sources, emergency: data.emergency, lang: data.detected_language }]);
+    } catch (x) { setErr(errorMessage(x)); }
+    setBusy(false);
+  }
+  function listen() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return setErr("Voice input is not supported in this browser. Try Chrome.");
+    const r = new SR();
+    r.lang = SPEECH_CODES[language] || "hi-IN";
+    r.onresult = (ev) => setText(ev.results[0][0].transcript);
+    r.onend = () => setListening(false);
+    r.onerror = () => setListening(false);
+    setListening(true); r.start();
+  }
+  function speak(m) {
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(m.content);
+    u.lang = SPEECH_CODES[m.lang] || "en-IN";
+    window.speechSynthesis.speak(u);
   }
 
   return (
-    <>
-      <Head><title>Legal Help Chat — Nyaya Saathi</title></Head>
-      <div className="min-h-screen bg-gray-50 flex flex-col">
-
-        <header className="bg-white border-b border-gray-200 px-4 py-3">
-          <div className="max-w-2xl mx-auto flex items-center gap-3">
-            <Link href="/" className="text-gray-400 hover:text-gray-600 text-xl">←</Link>
-            <span className="text-xl">💬</span>
-            <div>
-              <h1 className="text-base font-semibold text-gray-900">Legal Help Chat</h1>
-              <p className="text-xs text-gray-500">Ask in any Indian language</p>
-            </div>
-            <span className="ml-auto text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">
-              Online
-            </span>
-          </div>
-        </header>
-
-        {/* Messages */}
-        <div className="flex-1 max-w-2xl w-full mx-auto px-4 py-4 space-y-3 overflow-y-auto">
-          {messages.map((m, i) => (
-            <div key={i}
-                 className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-              <div className={`max-w-xs sm:max-w-sm lg:max-w-md rounded-2xl px-4 py-3 text-sm
-                              leading-relaxed whitespace-pre-wrap
-                              ${m.role === "user"
-                                ? "bg-green-600 text-white rounded-br-sm"
-                                : "bg-white border border-gray-200 text-gray-800 rounded-bl-sm"}`}>
-                {m.text}
-              </div>
-            </div>
-          ))}
-          {loading && (
-            <div className="flex justify-start">
-              <div className="bg-white border border-gray-200 rounded-2xl rounded-bl-sm
-                              px-4 py-3 text-sm text-gray-500">
-                <span className="animate-pulse">Nyaya Saathi is thinking...</span>
-              </div>
-            </div>
-          )}
-          <div ref={bottomRef} />
-        </div>
-
-        {/* Input */}
-        <div className="bg-white border-t border-gray-200 px-4 py-3">
-          <div className="max-w-2xl mx-auto flex gap-2">
-            <input
-              value={input}
-              onChange={e => setInput(e.target.value)}
-              onKeyDown={e => e.key === "Enter" && !e.shiftKey && handleSend()}
-              placeholder="Type in Hindi, English, Marathi..."
-              className="flex-1 border border-gray-300 rounded-xl px-4 py-2.5 text-sm
-                         focus:outline-none focus:border-green-500"
-            />
-            <button onClick={handleSend} disabled={loading || !input.trim()}
-              className="bg-green-600 text-white px-4 py-2.5 rounded-xl font-medium
-                         text-sm disabled:opacity-40 hover:bg-green-700 transition-colors">
-              Send
-            </button>
-          </div>
-          <p className="text-xs text-gray-400 text-center mt-2">
-            Powered by Groq Llama 3.3 70B + Indian legal knowledge base
-          </p>
-        </div>
+    <Layout title="Ask a legal question" intro="Ask in any Indian language, even Hindi typed in English letters. Tap the microphone to speak.">
+      <div className="mb-3 flex items-center gap-2">
+        <label htmlFor="cl" className="text-sm font-semibold text-ink">Reply language</label>
+        <select id="cl" className="field !w-auto !py-1.5" value={language} onChange={(e) => setLanguage(e.target.value)}>
+          <option value="auto">Same as my question</option>
+          {LANGUAGES.map((l) => <option key={l}>{l}</option>)}
+        </select>
       </div>
-    </>
+
+      <div className="min-h-[40vh] space-y-4" aria-live="polite">
+        {msgs.length === 0 && <p className="text-muted">Examples: &ldquo;Can police arrest me without a warrant?&rdquo; &middot; &ldquo;mujhe jamanat kaise milegi&rdquo; &middot; &ldquo;What is zero FIR?&rdquo;</p>}
+        {msgs.map((m, i) => (
+          <div key={i} className={m.role === "user" ? "ml-10 rounded-md bg-ink px-4 py-3 text-white" : "mr-6 rounded-md border border-slate-300 bg-white px-4 py-3"}>
+            {m.emergency && <div className="mb-2"><Notice tone="red"><strong>If you are in danger right now, call 112.</strong> For a free lawyer call 15100.</Notice></div>}
+            <p className="whitespace-pre-wrap">{m.content}</p>
+            {m.role === "assistant" && (
+              <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted">
+                <button onClick={() => speak(m)} className="underline">Read aloud</button>
+                {m.sources?.length > 0 && <span>Based on: {m.sources.join("; ")}</span>}
+              </div>
+            )}
+          </div>
+        ))}
+        {busy && <p className="text-muted">Thinking...</p>}
+        <div ref={end} />
+      </div>
+      <ErrorBox message={err} />
+
+      <form onSubmit={send} className="mt-4 flex gap-2">
+        <input className="field" value={text} maxLength={1500} onChange={(e) => setText(e.target.value)} placeholder="Type your question" aria-label="Your question" />
+        <button type="button" onClick={listen} className="btn-alt" aria-label="Speak your question">{listening ? "Listening..." : "Speak"}</button>
+        <button className="btn" disabled={busy || !text.trim()}>Send</button>
+      </form>
+    </Layout>
   );
 }

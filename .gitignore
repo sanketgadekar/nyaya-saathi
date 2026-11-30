@@ -1,26 +1,7 @@
-# Python
-venv/
-__pycache__/
-*.pyc
-*.pyo
 .env
-
-# ChromaDB (too large for GitHub — rebuild on server)
-backend/legal_db/
-
-# Uploads and outputs (generated files)
-backend/uploads/
-backend/output/
-
-# Node
-frontend/node_modules/
-frontend/.next/
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Test files
-backend/test_fir.jpg
-backend/test.py
-backend/test_gemini.py
+node_modules/
+.next/
+__pycache__/
+.pytest_cache/
+.venv/
+backend/storage/
