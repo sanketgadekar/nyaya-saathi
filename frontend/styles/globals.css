@@ -3,17 +3,33 @@
 @tailwind utilities;
 
 @layer base {
-  html { font-family: Mukta, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
-  body { @apply bg-chalk text-slate-900 text-[17px] leading-relaxed pb-24; }
-  h1, h2, h3 { @apply font-head text-ink; }
-  :focus-visible { outline: 3px solid #E8A200; outline-offset: 2px; }
-  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  html { font-family: Mukta, "Nirmala UI", system-ui, sans-serif; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { @apply bg-mist text-slate-900 text-[17px] leading-relaxed antialiased; }
+  h1, h2, h3 { @apply font-head text-ink; line-height: 1.2; }
+  a { @apply underline-offset-2; }
+  :focus-visible { outline: 3px solid #E8A200; outline-offset: 2px; border-radius: 4px; }
+  ::selection { background: #FDE9B0; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 }
+
 @layer components {
-  .label { @apply block text-sm font-semibold text-ink mb-1; }
-  .field { @apply w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-base focus:border-ink; }
-  .btn { @apply inline-flex items-center justify-center rounded-md bg-ink px-5 py-3 font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed; }
-  .btn-alt { @apply inline-flex items-center justify-center rounded-md border-2 border-ink px-4 py-2.5 font-semibold text-ink bg-white; }
-  .note { @apply rounded-md border-l-4 px-4 py-3 text-[15px]; }
-  .rule { @apply border-t border-slate-300; }
+  .label { @apply mb-1.5 block text-[15px] font-semibold text-ink; }
+  .field { @apply min-h-[48px] w-full rounded-md border border-ink-200 bg-white px-3.5 py-2.5 text-[17px] text-slate-900 placeholder:text-slate-400 transition-colors hover:border-ink/50 focus:border-ink; }
+  textarea.field { @apply min-h-[110px] leading-relaxed; }
+  select.field { @apply pr-8; }
+  .btn { @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md bg-ink px-6 py-2.5 text-[17px] font-semibold text-white no-underline transition-colors hover:bg-ink-700 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-gold { @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md bg-marigold px-6 py-2.5 text-[17px] font-semibold text-ink-900 no-underline transition-colors hover:bg-[#F3B31F]; }
+  .btn-alt { @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md border-2 border-ink bg-white px-5 py-2 text-[17px] font-semibold text-ink no-underline transition-colors hover:bg-ink-50 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-ghost-light { @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-md border-2 border-white/40 px-5 py-2 text-[17px] font-semibold text-white no-underline transition-colors hover:bg-white/10; }
+  .sheet { @apply rounded-lg border border-ink-100 bg-white p-4 shadow-[0_1px_2px_rgba(14,23,54,0.05)] sm:p-6 lg:p-8; }
+  .note { @apply flex gap-3 rounded-md border-l-4 px-4 py-3 text-[16px]; }
+  .badge { @apply inline-flex items-center rounded px-2 py-0.5 text-sm font-semibold; }
+  .draft { @apply whitespace-pre-wrap rounded-md border border-ink-100 bg-mist p-4 font-body text-[16px] leading-relaxed sm:p-5; }
+  .divide-rows > * + * { @apply border-t border-ink-100; }
 }
+
+.pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 0.9s linear infinite; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 0.6s ease-out both; }
