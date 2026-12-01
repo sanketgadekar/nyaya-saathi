@@ -1,5 +1,5 @@
 .env
-storage/
+/storage/
 __pycache__/
 .pytest_cache/
 .venv/
